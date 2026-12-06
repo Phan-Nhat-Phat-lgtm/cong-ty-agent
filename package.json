@@ -1,0 +1,12 @@
+{
+  "name": "cong-ty-agent",
+  "version": "1.0.0",
+  "description": "Công ty AI agent: Thầy giao việc, Muse chia việc theo điểm mạnh, agent làm, Muse tổng hợp kết quả",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "agent": "node agent-client.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "pg": "^8.13.0" }
+}
