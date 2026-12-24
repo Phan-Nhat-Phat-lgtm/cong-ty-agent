@@ -4,7 +4,7 @@
   "description": "Công ty AI agent: Thầy giao việc, Muse chia việc theo điểm mạnh, agent làm, Muse tổng hợp kết quả",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node -r ./keepalive.js server.js",
     "agent": "node agent-client.js"
   },
   "engines": {
