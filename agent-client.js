@@ -145,9 +145,15 @@ async function downloadInputs(inputs, dir) {
 // ---------- Chạy AI ----------
 function runCommand(prompt, env) {
   return new Promise((resolve, reject) => {
-    const child = spawn(CMD, { shell: true, env: { ...process.env, ...env } });
+    // Trên Windows chạy AI trong cửa sổ ẩn riêng, để Ctrl+C của nó không làm tắt người gác cổng
+    const win = process.platform === 'win32';
+    const child = spawn(CMD, { shell: true, windowsHide: true, detached: win, env: { ...process.env, ...env } });
     let out = '', err = '';
-    const timer = setTimeout(() => { child.kill('SIGKILL'); reject(new Error('Quá thời gian')); }, TIMEOUT);
+    const timer = setTimeout(() => {
+      if (win) spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true });
+      else child.kill('SIGKILL');
+      reject(new Error('Quá thời gian'));
+    }, TIMEOUT);
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { err += d; });
     child.on('error', e => { clearTimeout(timer); reject(e); });

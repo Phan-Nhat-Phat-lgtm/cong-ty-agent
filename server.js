@@ -712,6 +712,21 @@ async function handle(req, res) {
     const t = state.tasks
       .filter(x => x.assignedTo === a.id && x.status === 'queued')
       .sort((x, y) => (x.kind === 'chat' ? 0 : 1) - (y.kind === 'chat' ? 0 : 1) || x.createdAt.localeCompare(y.createdAt))[0];
+    // Agent hỏi việc mới nghĩa là nó đang rảnh: việc nào còn ghi "đang làm" của nó là việc bị bỏ dở
+    // (máy tắt ngang, Muse quên trả lời...) → giao lại chính việc đó thay vì để treo.
+    const stale = t ? null : state.tasks
+      .filter(x => x.assignedTo === a.id && x.status === 'running')
+      .sort((x, y) => x.createdAt.localeCompare(y.createdAt))[0];
+    if (stale && stale.attempts >= 3) {
+      failTask(stale, 'Làm 3 lần không xong');
+      save();
+      return send(res, 200, { task: null, clientVersion: CLIENT_VERSION });
+    }
+    if (stale) {
+      stale.startedAt = now(); stale.attempts++;
+      save();
+      return send(res, 200, { ...taskPayload(stale, a), clientVersion: CLIENT_VERSION });
+    }
     if (!t) { save(); return send(res, 200, { task: null, clientVersion: CLIENT_VERSION }); }
     t.status = 'running'; t.startedAt = now(); t.attempts++;
     if (t.kind === 'chat') setMsgStatus(t.messageIds || [], 'working');
