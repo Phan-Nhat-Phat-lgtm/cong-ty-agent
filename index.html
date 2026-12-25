@@ -435,6 +435,7 @@ function renderTeam() {
     <div style="margin:6px 0">${a.skills.map(s => `<span class="chip">${esc(s)}</span>`).join('') || '<span class="muted">Chưa ghi điểm mạnh</span>'}</div>
     ${a.active === false ? '<div class="muted" style="color:var(--bad)">Đang tạm dừng</div>' : ''}
     <div class="row">
+      <button class="btn small ghost" onclick="editAgent('${a.id}','name')">Đổi tên</button>
       <button class="btn small ghost" onclick="editAgent('${a.id}','role')">Sửa nhiệm vụ</button>
       <button class="btn small ghost" onclick="editAgent('${a.id}','skills')">Sửa điểm mạnh</button>
       <button class="btn small ghost" onclick="editAgent('${a.id}','wakeEmail')">Email đánh thức</button>
@@ -596,6 +597,8 @@ function editAgent(id, field) {
   const a = S.agents.find(x => x.id === id);
   const v = field === 'role'
     ? prompt(`Nhiệm vụ của ${a.name}:`, a.role || '')
+    : field === 'name'
+    ? prompt(`Tên mới cho ${a.name}:`, a.name)
     : field === 'wakeEmail'
     ? prompt(`Gmail của ${a.name} (Muse) để web gửi email đánh thức. Để trống nếu con này chạy trên máy (không cần đánh thức):`, a.wakeEmail || '')
     : prompt(`Điểm mạnh của ${a.name} (cách nhau bằng dấu phẩy):`, a.skills.join(', '));
