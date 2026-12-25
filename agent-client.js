@@ -145,9 +145,8 @@ async function downloadInputs(inputs, dir) {
 // ---------- Chạy AI ----------
 function runCommand(prompt, env) {
   return new Promise((resolve, reject) => {
-    // Trên Windows chạy AI trong cửa sổ ẩn riêng, để Ctrl+C của nó không làm tắt người gác cổng
     const win = process.platform === 'win32';
-    const child = spawn(CMD, { shell: true, windowsHide: true, detached: win, env: { ...process.env, ...env } });
+    const child = spawn(CMD, { shell: true, windowsHide: true, env: { ...process.env, ...env } });
     let out = '', err = '';
     const timer = setTimeout(() => {
       if (win) spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true });
@@ -284,4 +283,6 @@ async function main() {
   }
 }
 
+// Trên Windows, vài chương trình AI gửi Ctrl+C ra cả cửa sổ khi chạy xong → bỏ qua để người gác cổng không bị tắt theo
+for (const sig of ['SIGINT', 'SIGBREAK']) process.on(sig, () => console.log(`[${stamp()}] (bỏ qua ${sig})`));
 main().catch(e => { console.error(e.message); process.exit(1); });
